@@ -6,7 +6,7 @@ Demo dashboard for **Synora** (placeholder name), an "AI Workforce for Insurance
 
 Stack: Supabase (Postgres) → Tableau (analysis) → GitHub → Vercel (Next.js dashboard).
 
-The dashboard has filters (line, brokerage, size tier, date range), automatic key insights, 12 KPIs, 14 charts, a line-by-month heatmap, a sortable brokerage leaderboard and CSV export of the filtered claims. Savings are measured against the average human cost per claim for each line; the 48-hour SLA is an assumption.
+The dashboard is an investor view with nine tabs: summary, market, unit economics, financials and SAFE, product and strategy, roadmap and team, diligence, pilot simulation and sources. Business content comes from the pre-seed deck (`lib/deck.ts`); calculators live in `lib/model.ts`. The pilot simulation tab has filters (line, brokerage, size tier, date range), automatic key insights, 12 KPIs, 14 charts, a line-by-month heatmap, a sortable brokerage leaderboard and CSV export of the filtered claims. Savings are measured against the average human cost per claim for each line; the 48-hour SLA is an assumption.
 
 ## 1. Supabase
 
