@@ -6,6 +6,8 @@ Demo dashboard for **Synora** (placeholder name), an "AI Workforce for Insurance
 
 Stack: Supabase (Postgres) → Tableau (analysis) → GitHub → Vercel (Next.js dashboard).
 
+The dashboard has filters (line, brokerage, size tier, date range), automatic key insights, 12 KPIs, 14 charts, a line-by-month heatmap, a sortable brokerage leaderboard and CSV export of the filtered claims. Savings are measured against the average human cost per claim for each line; the 48-hour SLA is an assumption.
+
 ## 1. Supabase
 
 1. Create a project at supabase.com.
@@ -29,6 +31,8 @@ Without env vars the app shows the bundled sample data (badge says "Sample data"
 Option A, live connection (Tableau Desktop or Cloud): Connect → PostgreSQL → use the host, port, database, user and password from Supabase → Project Settings → Database. Create a **read-only role** for Tableau rather than using the `postgres` password. Use the `monthly_kpis` and `line_summary` views, or the raw `claims` and `brokerages` tables.
 
 Option B, no database login (works in Tableau Public): Connect → Text file → `data/claims.csv` and `data/brokerages.csv`, join on `brokerage_id = id`.
+
+Extra views for Tableau: `brokerage_scorecard`, `outcome_summary`, `size_band_summary`, `turnaround_percentiles`.
 
 Suggested sheets: AI share by month, turnaround by handler, cost per claim by line, claims by brokerage. Tableau Public workbooks can be embedded in the site later via Tableau's "Share → Embed Code".
 
