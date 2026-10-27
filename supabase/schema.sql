@@ -31,7 +31,7 @@ create index claims_submitted_at_idx on claims (submitted_at);
 create index claims_brokerage_idx on claims (brokerage_id);
 
 -- Views used by Tableau (or any BI tool) so no aggregation logic lives in the dashboard.
-create view monthly_kpis as
+create view monthly_kpis with (security_invoker = true) as
 select
   date_trunc('month', submitted_at)::date                                  as month,
   count(*)                                                                  as claims,
@@ -44,7 +44,7 @@ from claims
 group by 1
 order by 1;
 
-create view line_summary as
+create view line_summary with (security_invoker = true) as
 select
   line,
   handled_by,
