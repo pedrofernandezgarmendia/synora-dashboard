@@ -1,0 +1,23 @@
+{
+  "ruleId": "R2",
+  "shared": {
+    "memberName": "Ana Demo",
+    "policyNumber": "DEMO-5301",
+    "serviceDate": "2026-12-07",
+    "invoiceTotalUsd": 95
+  },
+  "records": [
+    {
+      "key": "with_invoice",
+      "label": "Record A",
+      "invoiceNumber": "INV-DEMO-024",
+      "prediction": "ready"
+    },
+    {
+      "key": "without_invoice",
+      "label": "Record B",
+      "invoiceNumber": null,
+      "prediction": "needs_info"
+    }
+  ]
+}

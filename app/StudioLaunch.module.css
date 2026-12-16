@@ -1,0 +1,4 @@
+.link { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.7rem; padding: 0.58rem 1rem; font-size: 0.82rem; text-decoration: none; color: #d3fa86; background: #12241b; text-align: center; }
+.link span { color: #dce8df; }
+.link:hover strong { text-decoration: underline; }
+.link:focus-visible { outline: 2px solid #d3fa86; outline-offset: -4px; }

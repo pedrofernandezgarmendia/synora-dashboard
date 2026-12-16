@@ -1,0 +1,32 @@
+.card { margin-top: 0.95rem; border: 1px solid var(--stroke); border-radius: 14px; background: var(--surface); scroll-margin-top: 1rem; }
+.header, .body, .history { padding: 1rem 1.2rem; }
+.header { display: flex; justify-content: space-between; gap: 0.7rem; align-items: flex-start; border-bottom: 1px solid var(--stroke); }
+.header h2 { font-size: 1.43rem; letter-spacing: -0.04em; }
+.header p, .body > p, .history p { color: var(--soft); font-size: 0.8rem; }
+.tag { flex: none; padding: 0.25rem 0.55rem; border-radius: 7px; border: 1px solid #486043; background: #233923; color: var(--lime); font-size: 0.74rem; }
+.body .clear { color: var(--lime); }
+.alert { border-left: 3px solid var(--orange); background: #30231f; padding: 0.55rem 0.75rem; border-radius: 0 8px 8px 0; font-size: 0.83rem; }
+.alert p { color: #ebc2ac; }
+.draft { background: var(--surface-deep); border: 1px solid var(--stroke); border-radius: 9px; padding: 0.75rem; margin-top: 0.65rem; overflow-wrap: anywhere; }
+.draft small, .draft > strong { color: var(--lime); font-size: 0.74rem; }
+.draft h3 { font-size: 0.95rem; margin: 0.25rem 0; }
+.draft p { color: var(--soft); font-size: 0.83rem; white-space: pre-wrap; }
+.review { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.8rem; }
+.review label { display: grid; gap: 0.2rem; font-size: 0.72rem; color: var(--soft); }
+.review input { max-width: 100%; min-width: 0; width: 13rem; padding: 0.42rem 0.55rem; background: var(--surface-deep); color: var(--bright); border: 1px solid var(--stroke); border-radius: 7px; font: inherit; }
+.buttons { display: flex; gap: 0.4rem; }
+.secondary, .approve { padding: 0.38rem 0.66rem; border-radius: 7px; border: 1px solid var(--stroke); background: #1b2d25; color: var(--bright); font-size: 0.79rem; font-weight: 700; cursor: pointer; }
+.approve { background: var(--lime); color: #192616; border-color: var(--lime); }
+.secondary:disabled, .approve:disabled { opacity: 0.5; cursor: default; }
+.outcome { display: flex; gap: 0.35rem 0.65rem; flex-wrap: wrap; align-items: baseline; margin-top: 0.55rem; font-size: 0.74rem; color: var(--soft); }
+.outcome strong, .outcome a { color: var(--lime); }
+.history { border-top: 1px solid var(--stroke); }
+.history summary { color: var(--lime); width: fit-content; cursor: pointer; font-size: 0.82rem; font-weight: 700; }
+.history h3 { margin: 0.8rem 0 0.25rem; font-size: 0.86rem; }
+.history h3 span { color: var(--soft); margin-left: 0.25rem; font-size: 0.73rem; }
+.history ul { list-style: none; display: grid; gap: 0.4rem; }
+.history li { padding: 0.55rem; border: 1px solid var(--stroke); border-radius: 7px; font-size: 0.79rem; overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .header, .body, .history { padding-inline: 0.8rem; }
+}
