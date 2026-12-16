@@ -41,14 +41,23 @@ export function planMessages({ scenario, month, question, history }) {
 
 export function renderPlan(content, { scenario, assumptions, month, question }) {
   const plan = JSON.parse(content);
-  const { mode, field, period, previous, stress, percent } = plan ?? {};
-  if (!plan || Object.keys(plan).length !== 6 || !modes.includes(mode) || !fields.includes(field)
+  const { mode: plannedMode, field: plannedField, period, previous, stress, percent } = plan ?? {};
+  if (!plan || Object.keys(plan).length !== 6 || !modes.includes(plannedMode) || !fields.includes(plannedField)
     || !periods.includes(period) || !periods.includes(previous) || typeof stress !== 'boolean' || typeof percent !== 'boolean') {
     throw new Error('Groq returned an invalid KPI query');
   }
 
   const es = isSpanish(question);
   const choose = (en, spanish) => es ? spanish : en;
+  const annualARRComparison = /^(?:compare|compara|comparar)\b/i.test(question)
+    && /\b(?:arr|annual recurring revenue|ingresos recurrentes anuales)\b/i.test(question)
+    && !/\b(?:month|mes|jan(?:uary)?|feb(?:ruary)?|mar(?:ch|zo)?|apr(?:il)?|abr(?:il)?|may(?:o)?|jun(?:e|io)?|jul(?:y|io)?|aug(?:ust)?|ago(?:sto)?|sep(?:tember|tiembre)?|oct(?:ober|ubre)?|nov(?:ember|iembre)?|dec(?:ember)?|dic(?:iembre)?|enero|febrero)\b|\b20\d{2}-\d{2}\b/i.test(question);
+  const explicitYears = annualARRComparison
+    ? [...new Set(question.match(/\b20\d{2}\b/g) ?? [])]
+    : [];
+  const annualPair = explicitYears.length === 2 && explicitYears.every((year) => yearPeriods.includes(year));
+  const mode = annualPair ? 'compare' : plannedMode;
+  const field = annualPair ? 'arr' : plannedField;
   if (mode === 'out_of_scope') return choose('I can only answer about Synora Studio’s projected financial KPIs.', 'Solo puedo responder sobre los indicadores financieros proyectados de Synora Studio.');
   if (mode === 'actual') return choose('Synora Studio only contains projections. Actual figures are unavailable.', 'Synora Studio solo contiene proyecciones. Las cifras reales no están disponibles.');
   if (mode === 'other_scenario') return choose('Select the scenario you want to review and ask again.', 'Selecciona el escenario que quieres revisar y vuelve a preguntar.');
@@ -75,8 +84,21 @@ export function renderPlan(content, { scenario, assumptions, month, question }) 
 
   const resolve = (value) => value === 'selected' ? months[month] : value.length === 4
     ? years[Number(value) - 2027] : months[monthPeriods.indexOf(value)];
-  const row = resolve(period);
-  const earlier = resolve(previous);
+  let row = resolve(period);
+  let earlier = resolve(previous);
+  if (mode === 'compare' || mode === 'why') {
+    const direction = question.match(/\b(?:from|de)\s+(20\d{2}(?:-\d{2})?)\s+(?:to|a)\s+(20\d{2}(?:-\d{2})?)\b/i);
+    if (direction && periods.includes(direction[1]) && periods.includes(direction[2])) {
+      earlier = resolve(direction[1]);
+      row = resolve(direction[2]);
+    } else if (annualPair) {
+      const [start, end] = explicitYears.sort();
+      earlier = resolve(start);
+      row = resolve(end);
+    } else if (typeof row[0] === typeof earlier[0] && row[0] < earlier[0]) {
+      [earlier, row] = [row, earlier];
+    }
+  }
   const column = fields.indexOf(field) + 1;
   const name = choose(
     ['ARR', 'total revenue', 'gross margin', 'operating result', 'cash balance', 'active customers'][column - 1],
@@ -108,3 +130,4 @@ export function renderPlan(content, { scenario, assumptions, month, question }) 
   return comparison + (delta ? choose(` Change: ${delta}.`, ` Variación: ${delta}.`)
     : choose(' Percentage change is undefined from a zero baseline.', ' La variación porcentual no está definida con una base de cero.'));
 }
+
