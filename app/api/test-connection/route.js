@@ -1,7 +1,39 @@
+import { unstable_cache } from 'next/cache';
 import { postToSynoraWebhook, readWebhookConfig } from '../synora-webhook.js';
 import { checkLabAccess } from '../lab-access.js';
 
 export const runtime = 'nodejs';
+
+const checkDemoConnection = unstable_cache(async () => {
+  const config = readWebhookConfig();
+  if (!config) throw new Error('Workflow unavailable');
+  const response = await postToSynoraWebhook(config, { projectName: 'Synora Studio' }, 8000);
+  if (!response.ok) throw new Error('Workflow did not respond successfully');
+  const data = await response.json();
+  if (typeof data?.message !== 'string' || !data.message.trim()) throw new Error('Expected a workflow greeting');
+  return { message: 'Conexión con n8n verificada.' };
+}, ['synora-public-workflow-check-v1'], { revalidate: 120 });
+
+let pendingDemoCheck;
+let pauseUntil = 0;
+
+export async function GET(request) {
+  if (new URL(request.url).search || request.headers.get('sec-fetch-site') === 'cross-site') {
+    return Response.json({ error: 'Abre Synora para comprobar la conexión.' }, { status: 400 });
+  }
+  const unavailable = () => Response.json({ error: 'No se pudo comprobar la conexión. Intenta de nuevo en unos segundos.' }, {
+    status: 503, headers: { 'Cache-Control': 'no-store', 'Retry-After': '30' },
+  });
+  if (Date.now() < pauseUntil) return unavailable();
+  pendingDemoCheck ??= checkDemoConnection().finally(() => { pendingDemoCheck = null; });
+  try {
+    const result = await pendingDemoCheck;
+    return Response.json(result, { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=60' } });
+  } catch {
+    pauseUntil = Date.now() + 30_000;
+    return unavailable();
+  }
+}
 
 export async function POST(request) {
   const denied = checkLabAccess(request);

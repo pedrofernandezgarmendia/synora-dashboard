@@ -6,7 +6,6 @@ import styles from './Studio.module.css';
 export default function WorkflowConnection() {
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState(null);
-  const [key, setKey] = useState('');
 
   async function testConnection(event) {
     event.preventDefault();
@@ -15,10 +14,7 @@ export default function WorkflowConnection() {
     const fallback = 'No se pudo comprobar la conexión.';
 
     try {
-      const response = await fetch('/api/test-connection', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${key.trim()}` },
-      });
+      const response = await fetch('/api/test-connection');
       const data = await response.json();
       if (!response.ok) {
         setResult({ error: data.error || fallback });
@@ -36,11 +32,7 @@ export default function WorkflowConnection() {
     <section className={styles.workflowConnection} aria-labelledby="workflow-connection-title">
       <h2 id="workflow-connection-title">Conexión con n8n</h2>
       <form onSubmit={testConnection}>
-        <label>
-          Clave del laboratorio
-          <input type="password" autoComplete="off" value={key} maxLength={512} onChange={(event) => setKey(event.target.value)} />
-        </label>
-        <button type="submit" disabled={pending || !key.trim()}>
+        <button type="submit" disabled={pending}>
           {pending ? 'Comprobando…' : <span lang="en">Test connection</span>}
         </button>
       </form>
